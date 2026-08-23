@@ -148,7 +148,7 @@ point estimates there carry wide intervals and should be shown with them.
 
 ## 6. Limitations
 
-Import `docs/LIMITATIONS.md` — nine items, written before results exist
+Import `docs/LIMITATIONS.md` — eleven items, written before results exist
 specifically so they cannot be trimmed to fit the findings. The three that most
 constrain the claim: synthetic degradation only, two held-out folds, and an
 uncertainty target that proxies correctness rather than radiologist agreement.

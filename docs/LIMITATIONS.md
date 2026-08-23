@@ -15,6 +15,14 @@ run on the real cohorts on a GPU.
 **Closes when:** the LOCO sweep runs on real data and `outputs/loco_sweep/` is
 populated.
 
+**Status: closed as of Run 1 (2026-08-21).** `docs/RESULTS_RUN1.md` reports a
+real LOCO sweep (DenseNet121, 20 epochs, Tesla T4) on the raw NLM Montgomery and
+Shenzhen cohorts, with measured accuracy, sensitivity/specificity, ECE/MCE,
+AURC across four uncertainty methods, temperature scaling, and split-conformal
+coverage — not synthetic or smoke-test numbers. Quote `RESULTS_RUN1.md`, not
+this item, as the current state; the paragraph above is preserved as the
+honest starting point this project began from, not the current one.
+
 ## 2. All degradation is synthetic; there are no real phone recaptures
 
 `data/degradation.py` is a physics-style simulation and
