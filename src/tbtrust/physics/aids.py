@@ -324,9 +324,13 @@ def detect_wedge(
     # strip was photographed reversed and the density assignment is flipped.
     px = np.array([r["pixel"] for r in readings])
     if np.polyfit(np.arange(px.size), px, 1)[0] > 0:
-        for r, d in zip(readings, wedge_densities(steps, base_od, step_od)[::-1][:len(readings)],
-                        strict=False):
-            r["density"] = float(d)
+        # Re-derive each reading's density from its own recorded step index, not
+        # from its position in `readings` -- a skipped interior step (seg.size < 3
+        # above) makes `readings` non-contiguous in index, and a positional zip
+        # against a reversed, truncated density ladder would silently mislabel
+        # every reading after the gap.
+        for r in readings:
+            r["density"] = float(base_od + step_od * (steps - 1 - r["index"]))
         diag["reversed"] = True
 
     # Drop clipped steps: neighbours that read the same value carry no information
@@ -430,8 +434,10 @@ def read_aids(
 
     px_per_mm = None
     if want_ruler:
-        px_per_mm, _, rdiag = detect_ruler(img, fid, tick_spacing_mm=tick_spacing_mm)
+        px_per_mm, ruler_mask, rdiag = detect_ruler(img, fid, tick_spacing_mm=tick_spacing_mm)
         diag.update({f"ruler_{k}": v for k, v in rdiag.items() if k != "rejected"})
+        if ruler_mask is not None:
+            mask = ruler_mask if mask is None else (mask | ruler_mask)
 
     band = margin_band(fid, img.shape, margin_width_frac)
     if band is not None:

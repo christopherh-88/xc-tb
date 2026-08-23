@@ -33,6 +33,15 @@ def scene():
     base, ftruth = add_fiducials(base, film=film)
     px_per_mm = 640 / 432.0
     padded, truth = add_lightbox_aids(base, film=film, px_per_mm=px_per_mm)
+    # Shift field_quad/field_rect into the padded frame -- add_lightbox_aids pads
+    # the density map by `truth["pad"]` on every side, so the unpadded coordinates
+    # add_fiducials returned are stale by that offset (see the identical fix in
+    # scripts/measure_fiducial_value.py).
+    pad = truth["pad"]
+    ftruth = dict(ftruth)
+    ftruth["field_quad"] = np.asarray(ftruth["field_quad"], dtype=np.float64) + pad
+    fy0, fx0, fy1, fx1 = ftruth["field_rect"]
+    ftruth["field_rect"] = (fy0 + pad, fx0 + pad, fy1 + pad, fx1 + pad)
     params = CaptureParams(psf_sigma=1.4, tone_gamma=2.6, jpeg_quality=92)
     photo, _ = capture(padded, params, fiducial_truth=ftruth, film=film,
                        rng=np.random.default_rng(7))

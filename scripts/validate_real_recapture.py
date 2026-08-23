@@ -70,11 +70,14 @@ GATES = {
 
 
 def _load(path: str) -> np.ndarray | None:
+    # Image.open() only parses the header lazily; the actual pixel decode -- and
+    # most OSErrors from a truncated or corrupt file -- happens on .convert(), so
+    # it has to be inside the try too or a single bad phone photo kills the run.
     try:
         img = Image.open(path)
+        return np.asarray(img.convert("L"))
     except (OSError, ValueError):
         return None
-    return np.asarray(img.convert("L"))
 
 
 def _phantom_from(dir_path: Path) -> PH.Phantom:

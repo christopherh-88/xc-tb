@@ -215,6 +215,15 @@ def main() -> int:
     df["key"] = df["path"].map(key)
     raw = M.load(cfg["data"].get("raw_manifest", "data/processed/manifest.csv"))
     raw["key"] = raw["path"].map(key)
+    # dict(zip(...)) silently keeps the last match on a duplicate key, which would
+    # pair a test-split row with the wrong clinic's raw image with no error raised
+    # -- exactly the failure mode this join exists to avoid. Fail loudly instead.
+    dupes = raw.loc[raw["key"].duplicated(keep=False), "key"].unique()
+    if len(dupes):
+        raise ValueError(
+            f"{len(dupes)} archive filename(s) collide across raw manifest rows "
+            f"(e.g. {dupes[:3].tolist()}) -- the val/test join would silently "
+            "mispair images across clinics; disambiguate the raw manifest first.")
     raw_path = dict(zip(raw["key"], raw["path"], strict=False))
 
     wanted = None

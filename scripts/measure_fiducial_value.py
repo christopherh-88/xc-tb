@@ -149,6 +149,17 @@ def run_case(image_seed: int, severity: float, gamma_true: float, collimation: f
     base, ftruth = add_fiducials(base, film=film, spec=FiducialSpec(collimation_margin=collimation))
     px_per_mm_true = size / float(film_long_mm)
     padded, aid_truth = add_lightbox_aids(base, film=film, px_per_mm=px_per_mm_true)
+    # add_lightbox_aids pads the density map by `pad` on every side, so the field
+    # corners add_fiducials returned (in the unpadded frame) are stale by exactly
+    # that offset. Shift them into the padded frame before capture() uses them to
+    # build the photo-frame quad and the rectified ("canonical") crop -- otherwise
+    # both are pulled from the wrong region of `padded`, corrupting the ground
+    # truth this whole script scores the wedge/ruler value against.
+    pad = aid_truth["pad"]
+    ftruth = dict(ftruth)
+    ftruth["field_quad"] = np.asarray(ftruth["field_quad"], dtype=np.float64) + pad
+    fy0, fx0, fy1, fx1 = ftruth["field_rect"]
+    ftruth["field_rect"] = (fy0 + pad, fx0 + pad, fy1 + pad, fx1 + pad)
 
     params = sample_params(float(severity), rng)
     params = CaptureParams(**{**params.__dict__, "tone_gamma": float(gamma_true)})

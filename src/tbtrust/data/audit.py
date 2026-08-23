@@ -282,8 +282,10 @@ def source_confound(features, labels, groups=None, n_splits: int = 5,
         return {"auc": float("nan"), "note": "single-class input"}
 
     n_splits = int(min(n_splits, np.bincount(y).min()))
+    if groups is not None:
+        n_splits = min(n_splits, len(np.unique(groups)))
     if n_splits < 2:
-        return {"auc": float("nan"), "note": "too few of the minority class to split"}
+        return {"auc": float("nan"), "note": "too few of the minority class or groups to split"}
 
     if groups is not None:
         splitter = GroupKFold(n_splits=n_splits).split(x, y, np.asarray(groups))

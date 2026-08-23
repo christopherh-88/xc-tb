@@ -139,7 +139,8 @@ def cmd_design(args) -> int:
     # each and ask how often the two flag different photographs. q is set from
     # the one per-finding verdict that is not degenerate, so the comparison is
     # made at an operating point the certificate actually uses.
-    q = verdicts.get("infiltrate", {}).get("insufficient", 0.33) or 0.33
+    _q = verdicts.get("infiltrate", {}).get("insufficient")
+    q = 0.33 if _q is None else _q
     p_hi = ps >= np.quantile(ps, 1 - q)
     u_hi = u >= np.quantile(u, 1 - q)
     joint = {

@@ -214,10 +214,18 @@ def main() -> int:
               "discrimination, or a floor above what any film can exhibit). These are the\n"
               "estimator's worst failures, so excluding them from the median would report\n"
               "a bound that looks better the harder it fails.")
-    if in_band and stable and complete and med > 1:
+    # Direction (conservative vs. optimistic) is reported whenever the ratio is
+    # trustworthy enough to interpret at all -- stable across seeds and not
+    # dominated by degenerate/unphysical conditions -- regardless of whether it
+    # also happens to land inside the tolerance band. Gating this on `in_band`
+    # too silently dropped the OPTIMISTIC warning in exactly the worst case: a
+    # badly-out-of-band, unsafe-direction ratio, which then printed only a
+    # terser FAIL tag on the summary line above instead of the explicit
+    # "do not deploy as a safety valve" message.
+    if stable and complete and np.isfinite(med) and med > 1:
         print("\nthe bound is conservative -- it calls information lost slightly before an\n"
               "optimal detector actually loses it, which is the safe direction")
-    elif in_band and stable and complete:
+    elif stable and complete and np.isfinite(med):
         print("\nWARNING: the bound is OPTIMISTIC -- it certifies photographs an optimal\n"
               "detector cannot actually read. Do not deploy the certificate as a safety\n"
               "valve until this is above 1.")

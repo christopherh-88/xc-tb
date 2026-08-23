@@ -274,7 +274,14 @@ def train(cfg: dict) -> dict:
     # the mean-reduced `bce` above stays the path for every other config, so no
     # existing run changes numerically.
     bce_none = nn.BCEWithLogitsLoss(reduction="none")
-    phys_weighting = str(cfg.get("physics", {}).get("loss_weight", "none")).lower() != "none"
+    # `physics.loss_weight` is documented (configs/default.yaml) as inert unless
+    # `physics.cache` is set -- with no cache, _build_loaders never routes to
+    # _build_physics_loaders, so batches carry no "loss_weight" key. Gate on cache
+    # too, or a config with loss_weight set but no cache would hit
+    # batch["loss_weight"] below and crash on the first training step.
+    _phys_cfg = cfg.get("physics", {})
+    phys_weighting = (bool(_phys_cfg.get("cache"))
+                      and str(_phys_cfg.get("loss_weight", "none")).lower() != "none")
     mse = nn.MSELoss()
     u_weight = cfg["train"].get("uncertainty_loss_weight", 0.5)
     annealing_epochs = cfg["train"].get("evidential_annealing_epochs", 10)

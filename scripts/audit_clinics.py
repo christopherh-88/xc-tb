@@ -63,7 +63,9 @@ def cmd_sources(args) -> int:
         if not s.is_candidate_fold:
             print(f"  {s.name}: {s.verdict} -- {s.why.splitlines()[0]}")
     if args.out:
-        Path(args.out).write_text(json.dumps(rows, indent=2))
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(rows, indent=2))
         print(f"\n-> {args.out}")
     return 0
 
